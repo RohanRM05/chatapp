@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const socket = io('https://chatapp-t3il.onrender.com'); // Updated URL
+  const socket = io(); // connects to the server that served this page
   const messageContainer = document.getElementById('message-container');
   const messageForm = document.getElementById('send-container');
   const messageInput = document.getElementById('message-input');
@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  const room = window.location.pathname.substring(1);
+  const room = decodeURIComponent(window.location.pathname.substring(1));
   let name = prompt('What is your name?');
   if (!name) {
     console.error('No name entered');

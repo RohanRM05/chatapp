@@ -3,12 +3,9 @@ const app = express();
 const http = require('http');
 const server = http.createServer(app);
 const { Server } = require('socket.io');
-const io = new Server(server, {
-  cors: {
-    origin: "https://chatapp-t3il.onrender.com", 
-    methods: ["GET", "POST"]
-  }
-});
+// The pages and the socket are served from the same origin, so no CORS setup is needed
+// and the app works both locally and when deployed.
+const io = new Server(server);
 
 app.set('views', './views');
 app.set('view engine', 'ejs');
@@ -22,12 +19,13 @@ app.get('/', (req, res) => {
 });
 
 app.post('/room', (req, res) => {
-  if (rooms[req.body.room] != null) {
+  const room = (req.body.room || '').trim();
+  if (!room || rooms[room] != null) {
     return res.redirect('/');
   }
-  rooms[req.body.room] = { users: {} };
-  res.redirect(req.body.room);
-  io.emit('room-created', req.body.room);
+  rooms[room] = { users: {} };
+  res.redirect('/' + encodeURIComponent(room));
+  io.emit('room-created', room);
 });
 
 app.get('/:room', (req, res) => {
@@ -61,7 +59,7 @@ io.on('connection', (socket) => {
       return;
     }
     socket.broadcast.to(room).emit('chat-message', { message: message, name: user.name });
-    console.log(`Message from ${user.name} in room ${room}: ${message}`);
+    console.log(`Message from ${user.name} in room ${room}`);
   });
 
   socket.on('disconnect', () => {
